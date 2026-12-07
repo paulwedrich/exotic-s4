@@ -681,4 +681,87 @@ theorem seamZeroBarCollar_coreC_radius (p : Domain) (q : fillBlock) (hα : (q : 
   norm_num at hd
   linarith
 
+private theorem stationary_native_sheet
+    (U : TopologicalSpace.Opens (ℂ × ℂ)) (hU : ∀ w f, (f, w) ∈ U → pw (-1) w f = f)
+    {q : ℂ × ℂ} (hq : q ∈ (stationaryRegionOSpaceChart U hU).target) (p : Domain)
+    (he : seamZeroBarCollar p = (stationaryRegionOSpaceChart U hU).symm q) :
+    ∃ B : Slit, q.2 ∈ B.base ∧ (1 / 2 < q.2.re → B.root q.2 = Complex.sqrt q.2) ∧
+      (sheet p.2.2 (B.root q.2) q.1 ∨ sheet p.2.2 (-B.root q.2) (-q.1)) := by
+  rw [stationaryRegionOSpaceChart_target, stationaryRegionChart_target] at hq
+  have read (B : Slit) (hb : q.2 ∈ B.base)
+      (hx : seamZeroBarCollar p = bundleInclusion (B.pt q)) :=
+    (native_mem B p.2.2 hq.1 hb).mp ⟨p, (show p.2.2 ≤ p.2.2 from le_rfl), hx⟩
+  rcases (Set.ext_iff.mp baseA_union_baseB q.2).mpr hq.2.2 with ha | hb
+  · refine ⟨slitA, ha, fun _ ↦ rfl, read slitA ha (he.trans ?_)⟩
+    change bundleInclusion ((stationaryRegionChart U hU).symm q) = bundleInclusion (ptA q)
+    rw [stationaryRegionChart_symm_of_mem_baseA U hU q hq.1 ha hq.2.1, ptA_of_mem ⟨hq.1, ha⟩]
+  · refine ⟨slitB, hb, fun h ↦ seamZeroRootB_right h, read slitB hb (he.trans ?_)⟩
+    change bundleInclusion ((stationaryRegionChart U hU).symm q) = bundleInclusion (ptB q)
+    rw [stationaryRegionChart_symm_of_mem_baseB U hU q hq.1 hb hq.2.1, ptB_of_mem ⟨hq.1, hb⟩]
+
+private theorem sheet_norm_sub_one {R : ℝ} {s f : ℂ} (hs : s ≠ 0 ∧ s ≠ 1 ∧ s ≠ -1)
+    (h : sheet R s f) : ‖f - 1‖ < 3 / 100 := by
+  have hd := (show ‖(f - 1) / seamZeroRadius s‖ ≤ _ from h).trans_lt
+    (bound_lt (pants_neg hs.1 hs.2.2) R)
+  rw [norm_div, div_lt_iff₀ (norm_pos_iff.mpr (seamZeroRadius_ne_zero hs.2.1))] at hd
+  linarith [norm_seamZeroRadius_lt s]
+
+/-- In a stationary chart, seam zero lies in the disk of radius 3/2.
+Over C a point outside the rotating disk about 2 lies on the negative sheet,
+whose displacement from -1 is at most the squared base displacement (X l.514–523). -/
+theorem seamZeroBarCollar_stationary_bounds
+    (U : TopologicalSpace.Opens (ℂ × ℂ)) (hU : ∀ w f, (f, w) ∈ U → pw (-1) w f = f)
+    {q : ℂ × ℂ} (hq : q ∈ (stationaryRegionOSpaceChart U hU).target) (p : Domain)
+    (he : seamZeroBarCollar p = (stationaryRegionOSpaceChart U hU).symm q) :
+    ‖q.1‖ < 3 / 2 ∧ (q.2 ∈ baseEndAnnulus 1 → 2 < ‖q.1 - 2‖ → ‖q.1 + 1‖ ≤ ‖q.2 - 1‖ ^ 2) := by
+  obtain ⟨B, hb, hroot, hp | hm⟩ := stationary_native_sheet U hU hq p he
+  · have h := sheet_norm_sub_one (roots_avoid (B.sqr _ hb) (B.avoids hb)) hp
+    have hu := norm_sub_norm_le q.1 (1 : ℂ)
+    rw [norm_one] at hu
+    refine ⟨by linarith, fun _ ho ↦ False.elim ?_⟩
+    have ht := norm_sub_le (q.1 - 1) (1 : ℂ)
+    rw [show q.1 - 1 - 1 = q.1 - 2 by ring, norm_one] at ht
+    linarith
+  · let s := B.root q.2
+    have hs : s ^ 2 = q.2 := B.sqr _ hb
+    have hs' := roots_avoid (s := -s) ((neg_sq s).trans hs) (B.avoids hb)
+    have h := sheet_norm_sub_one hs' hm
+    have hu := norm_sub_norm_le (-q.1) (1 : ℂ)
+    rw [norm_neg, norm_one] at hu
+    refine ⟨by linarith, fun hc _ ↦ ?_⟩
+    have hplus : 1 ≤ ‖s + 1‖ := by
+      have hr := Complex.re_le_norm (s + 1)
+      rw [Complex.add_re, Complex.one_re] at hr
+      have hsr : 0 ≤ s.re := by
+        change 0 ≤ (B.root q.2).re
+        rw [hroot (baseEndAnnulus_one_re hc)]
+        exact Complex.sqrt_re_nonneg _
+      linarith
+    have hfactor : ‖s - 1‖ ≤ ‖q.2 - 1‖ := by
+      rw [← hs, show s ^ 2 - 1 = (s - 1) * (s + 1) by ring, norm_mul]
+      exact le_mul_of_one_le_right (norm_nonneg _) hplus
+    let u := fiberSeamRadius s p.2.2
+    have hsp : s ∈ PantsShear.pants := ⟨(roots_avoid hs (B.avoids hb)).1,
+      (roots_avoid hs (B.avoids hb)).2.1⟩
+    have hu₀ : 0 < u := fiberSeamRadius_pos hsp _
+    have hden : 1 ≤ ‖-s - 1‖ ^ 2 := by
+      rw [show -s - 1 = -(s + 1) by ring, norm_neg]
+      nlinarith [sq_nonneg (‖s + 1‖ - 1)]
+    have hdiv : 2 * u / (‖-s - 1‖ ^ 2 + u) ≤ 2 * u := by
+      apply (div_le_iff₀ (by positivity)).mpr
+      nlinarith [mul_nonneg hu₀.le (sub_nonneg.mpr hden), sq_nonneg u]
+    have hrad : bound p.2.2 (-s) ≤ 3 * u := by
+      simpa only [bound, neg_neg, seamZeroTaperRadius] using
+        (show u + 2 * u / (‖-s - 1‖ ^ 2 + u) ≤ 3 * u by linarith)
+    have hf := (show ‖(-q.1 - 1) / seamZeroRadius (-s)‖ ≤ _ from hm).trans hrad
+    rw [norm_div, div_le_iff₀ (norm_pos_iff.mpr (seamZeroRadius_ne_zero hs'.2.1)),
+      show -q.1 - 1 = -(q.1 + 1) by ring, norm_neg] at hf
+    have ha := mul_le_mul_of_nonneg_left (norm_seamZeroRadius_lt (-s)).le
+      (show 0 ≤ 3 * u by positivity)
+    have hbnd : u < 1 / 16 * ‖s - 1‖ ^ 2 :=
+      (fiberSeamRadius_lt_bound hsp _).trans_le
+        (mul_le_mul_of_nonneg_left (pantsTaper_le_sub_one_sq s) (by norm_num))
+    exact (by linarith : ‖q.1 + 1‖ ≤ ‖s - 1‖ ^ 2).trans (pow_le_pow_left₀ (norm_nonneg _) hfactor 2)
+
+
 end ExoticS4.KnotBar
