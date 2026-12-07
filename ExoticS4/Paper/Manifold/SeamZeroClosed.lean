@@ -489,11 +489,23 @@ theorem seamZeroBarCollar_outer_sheet (p : Domain) (hr : 256 < ‖filledBase (se
   · obtain ⟨f,e,he,hf,hb,hx'⟩ := aux slitB h
     exact ⟨f,e,he,hf,hb,.inr ⟨hw.symm ▸ h,hw.symm ▸ hx'⟩⟩
 
-/-- Away from the filled base point the seam-zero collar has native fiber modulus below
-`3/2` on either slit sheet. The lifted base coordinate is the square of the pants parameter. -/
-theorem seamZeroBarCollar_inner_sheet (p : Domain) (hw : (p.2.1 : ℂ) ^ 2 ≠ 1) :
+/-- The base of the seam-zero collar is the square of its pants coordinate, including over the filling. -/
+theorem seamZeroBarCollar_filledBase (p : Domain) :
+    filledBase (seamZeroBarCollar p) = (p.2.1 : ℂ) ^ 2 := by
+  let x := seamZeroBarCollar p
+  have hx := mem_chart p
+  have hc := congrArg Prod.snd (seamZeroBarCollar_coordinates p)
+  calc
+    filledBase x = (E x).2 ^ 2 := by
+      exact (congrArg filledBase (E.left_inv hx)).symm.trans (filledBase_coord (E.map_source hx))
+
+    _ = _ := by rw [show (E x).2 = -(p.2.1 : ℂ) from hc, neg_sq]
+
+/-- Native seam-zero fibers have bounded modulus. On the B disk their squared fiber coordinate
+approaches the deleted orbit uniformly in normal height. -/
+theorem seamZeroBarCollar_inner_sheet_orbit (p : Domain) (hw : (p.2.1 : ℂ) ^ 2 ≠ 1) :
     let w := (p.2.1 : ℂ) ^ 2
-    ∃ f : ℂ, f ∉ punctures ∧ ‖f‖ < 3 / 2 ∧
+    ∃ f : ℂ, f ∉ punctures ∧ ‖f‖ < 3 / 2 ∧ (‖(p.2.1 : ℂ)‖ < 1 / 2 → ‖f ^ 2 - 1‖ ≤ ‖(p.2.1 : ℂ)‖ ^ 2) ∧
       ((w ∈ baseA ∧ seamZeroBarCollar p = bundleInclusion (ptA (f, w))) ∨
        (w ∈ baseB ∧ seamZeroBarCollar p = bundleInclusion (ptB (f, w)))) := by
   let q := E (seamZeroBarCollar p)
@@ -506,25 +518,167 @@ theorem seamZeroBarCollar_inner_sheet (p : Domain) (hw : (p.2.1 : ℂ) ^ 2 ≠ 1
   have ht := E.map_source hx
   rw [seamZeroFilledChartIn_target] at ht
   have hd : d ∈ seamZeroNormalDisk := ht.1
+  have hsmall (h : ‖(p.2.1 : ℂ)‖ < 1 / 2) : ‖(1 + seamZeroRadius s * d) ^ 2 - 1‖ ≤ ‖(p.2.1 : ℂ)‖ ^ 2 := by
+    let u := fiberSeamRadius p.2.1 p.2.2
+    have hu : 0 < u := fiberSeamRadius_pos p.2.1.property _
+    have ht₀ := fiberSeamRadius_lt_bound p.2.1.property p.2.2
+    have hT := (seamZeroTaperRadius_bounds (sq_nonneg (‖s - 1‖)) hu
+      (ht₀.trans (by linarith [pantsTaper_lt_one p.2.1.val]))).1
+    have hdn : ‖d‖ = seamZeroTaperRadius (‖s - 1‖ ^ 2) u := by
+      have hh := congrArg (fun z : ℂ × ℂ ↦ ‖z.1‖) (seamZeroBarCollar_coordinates p)
+      change ‖d‖ = ‖(seamZeroTaperRadius (‖-(p.2.1 : ℂ) - 1‖ ^ 2) u : ℂ) * (p.1 : ℂ)‖ at hh
+      simpa only [← hs, norm_mul, Circle.norm_coe, mul_one, Complex.norm_real, Real.norm_of_nonneg hT.le] using hh
+    have ha : 1 / 4 ≤ ‖s - 1‖ ^ 2 := by
+      have ht' := norm_sub_norm_le (1 : ℂ) s
+      rw [norm_one, norm_sub_rev] at ht'
+      have hn : ‖s‖ < 1 / 2 := by simpa [hs] using h
+      nlinarith [sq_nonneg (‖s - 1‖ - 1 / 2)]
+    have hd' : ‖d‖ ≤ 9 * u := by
+      rw [hdn, seamZeroTaperRadius]
+      have hdiv : 2 * u / (‖s - 1‖ ^ 2 + u) ≤ 8 * u :=
+        (div_le_iff₀ (by positivity)).mpr (by nlinarith [mul_nonneg hu.le (sub_nonneg.mpr ha), sq_nonneg u])
+      linarith
+    let δ := seamZeroRadius s * d
+    have hδ : ‖δ‖ ≤ ‖(p.2.1 : ℂ)‖ ^ 2 / 10 := by
+      change ‖seamZeroRadius s * d‖ ≤ _
+      rw [norm_mul]
+      have hm := mul_le_mul_of_nonneg_right (norm_seamZeroRadius_lt s).le (norm_nonneg d)
+      change u < _ at ht₀
+      linarith [pantsTaper_le_norm_sq (p.2.1 : ℂ)]
+    have hδ' : ‖δ‖ ≤ 1 := by nlinarith [mul_self_lt_mul_self (norm_nonneg _) h]
+    change ‖(1 + δ) ^ 2 - 1‖ ≤ _
+    rw [show (1 + δ) ^ 2 - 1 = δ * (2 + δ) by ring, norm_mul]
+    have ht' := norm_add_le (2 : ℂ) δ
+    norm_num at ht'
+    exact (mul_le_mul_of_nonneg_left (by linarith : ‖2 + δ‖ ≤ 3) (norm_nonneg δ)).trans (by linarith [norm_nonneg δ])
   have aux (B : Slit) (hb : s ^ 2 ∈ B.base) :
-      ∃ f : ℂ, f ∉ punctures ∧ ‖f‖ < 3 / 2 ∧ seamZeroBarCollar p = bundleInclusion (B.pt (f, s ^ 2)) := by
+      ∃ f : ℂ, f ∉ punctures ∧ ‖f‖ < 3 / 2 ∧ (‖(p.2.1 : ℂ)‖ < 1 / 2 → ‖f ^ 2 - 1‖ ≤ ‖(p.2.1 : ℂ)‖ ^ 2) ∧ seamZeroBarCollar p = bundleInclusion (B.pt (f, s ^ 2)) := by
     obtain ⟨hf, hx'⟩ := B.read (d := d) hd hb
     let r := B.root (s ^ 2)
     have hsq : r ^ 2 = s ^ 2 := B.sqr _ hb
     have hr : r ≠ 0 := (roots_avoid hsq hne).1
     have hu : ‖s / r‖ = 1 := by
       rcases sq_eq_sq_iff_eq_or_eq_neg.mp hsq.symm with h | h <;> simp [h, hr]
-    refine ⟨_, hf, ?_, (E.left_inv hx).symm.trans hx'⟩
-    change ‖s / r * (1 + seamZeroRadius s * d)‖ < 3 / 2
-    rw [norm_mul, hu, one_mul]
-    have hn := norm_add_le (1 : ℂ) (seamZeroRadius s * d)
-    rw [norm_one, norm_mul] at hn
-    have hm := mul_le_mul_of_nonneg_right (norm_seamZeroRadius_lt s).le (norm_nonneg d)
-    linarith [show ‖d‖ < 5 from hd.2]
+    have hsquare : (s / r) ^ 2 = 1 := by rw [div_pow, ← hsq, div_self (pow_ne_zero _ hr)]
+    refine ⟨_, hf, ?_, (fun h ↦ ?_), (E.left_inv hx).symm.trans hx'⟩
+    · change ‖s / r * (1 + seamZeroRadius s * d)‖ < 3 / 2
+      rw [norm_mul, hu, one_mul]
+      have hn := norm_add_le (1 : ℂ) (seamZeroRadius s * d)
+      rw [norm_one, norm_mul] at hn
+      have hm := mul_le_mul_of_nonneg_right (norm_seamZeroRadius_lt s).le (norm_nonneg d)
+      linarith [show ‖d‖ < 5 from hd.2]
+    · change ‖(s / r * (1 + seamZeroRadius s * d)) ^ 2 - 1‖ ≤ _
+      simpa only [mul_pow, hsquare, one_mul] using hsmall h
   rcases (Set.ext_iff.mp baseA_union_baseB _).mpr hne with h | h
-  · obtain ⟨f, hf, hb, hx'⟩ := aux slitA h
-    exact ⟨f, hf, hb, .inl ⟨he ▸ h, he ▸ hx'⟩⟩
-  · obtain ⟨f, hf, hb, hx'⟩ := aux slitB h
-    exact ⟨f, hf, hb, .inr ⟨he ▸ h, he ▸ hx'⟩⟩
+  · obtain ⟨f, hf, hb, hsq, hx'⟩ := aux slitA h
+    exact ⟨f, hf, hb, hsq, .inl ⟨he ▸ h, he ▸ hx'⟩⟩
+  · obtain ⟨f, hf, hb, hsq, hx'⟩ := aux slitB h
+    exact ⟨f, hf, hb, hsq, .inr ⟨he ▸ h, he ▸ hx'⟩⟩
+
+/-- Away from the filled base point the seam-zero collar has native fiber modulus below
+`3/2` on either slit sheet. The lifted base coordinate is the square of the pants parameter. -/
+theorem seamZeroBarCollar_inner_sheet (p : Domain) (hw : (p.2.1 : ℂ) ^ 2 ≠ 1) :
+    let w := (p.2.1 : ℂ) ^ 2
+    ∃ f : ℂ, f ∉ punctures ∧ ‖f‖ < 3 / 2 ∧
+      ((w ∈ baseA ∧ seamZeroBarCollar p = bundleInclusion (ptA (f, w))) ∨
+       (w ∈ baseB ∧ seamZeroBarCollar p = bundleInclusion (ptB (f, w)))) := by
+  obtain ⟨f, hf, hn, _, hp⟩ := seamZeroBarCollar_inner_sheet_orbit p hw
+  exact ⟨f, hf, hn, hp⟩
+
+private theorem cornerScale_gt_three {w : ℂ} (hw : w ∈ baseEndAnnulus 1) :
+    3 < ‖seamZeroCornerScale (Complex.sqrt w)‖ := by
+  let s := Complex.sqrt w
+  have hs : s ^ 2 = w := halfTurnRoot_sq _
+  have hplus : 1 ≤ ‖s + 1‖ := by
+    have hr := Complex.re_le_norm (s + 1)
+    rw [Complex.add_re, Complex.one_re] at hr
+    linarith [Complex.sqrt_re_nonneg w]
+  have hprod : ‖s - 1‖ * ‖s + 1‖ = ‖w - 1‖ := by
+    rw [← norm_mul, ← hs]
+    congr 1
+    ring
+  have hsmall : ‖s - 1‖ < 1 / 4 := by
+    have h := mul_le_mul_of_nonneg_left hplus (norm_nonneg (s - 1))
+    rw [mul_one, hprod] at h
+    exact h.trans_lt hw.2
+  have hbig : 7 / 4 < ‖s + 1‖ := by
+    have h := norm_sub_le (s + 1) (s - 1)
+    rw [show (s+1) - (s-1) = (2 : ℂ) by ring] at h
+    norm_num at h
+    linarith
+  have hscale : 1 ≤ ‖seamZeroScale s‖ := by
+    have hn := Complex.normSq_nonneg (s - 1)
+    rw [seamZeroScale, Complex.norm_real, Real.norm_of_nonneg (by linarith)]
+    linarith
+  change 3 < ‖(s + 1) ^ 2 * seamZeroScale s‖
+  rw [norm_mul, norm_pow]
+  nlinarith [mul_le_mul_of_nonneg_left hscale (sq_nonneg ‖s+1‖),
+    sq_nonneg (‖s+1‖ - 7 / 4)]
+
+/-- On the regular rotating C region, points of the seam-zero collar have raw corner radius
+strictly below one, uniformly in the seam-zero parameters. -/
+theorem seamZeroBarCollar_regularC_radius (p : Domain) (q : ℂ × ℂ)
+    (ht : fillInv q ∈ seamSevenProductChart.target)
+    (he : seamZeroBarCollar p = seamSevenProductChart.symm (fillInv q)) : ‖q.2‖ < 1 := by
+  rw [seamSevenProductChart_target] at ht
+  let w := (fillInv q).2
+  let f := (fillInv q).1
+  let s := Complex.sqrt w
+  let R := p.2.2
+  have hC : w ∈ baseEndAnnulus 1 := ht.2
+  have hU : fillInv q ∈ seamSevenRegion := ⟨ht.1.2, ht.2⟩
+  have hread : ∃ B : Slit, w ∈ B.base ∧ B.root w = s ∧ seamZeroBarCollar p = bundleInclusion (B.pt (fillInv q)) := by
+    rcases (Set.ext_iff.mp baseA_union_baseB w).mpr (baseEndAnnulus_one_avoids hC) with h | h
+    · refine ⟨slitA, h, rfl, he.trans ?_⟩
+      change bundleInclusion ((stationaryRegionChart seamSevenRegion seamSevenRegion_fixed).symm (fillInv q)) =
+        bundleInclusion (ptA (fillInv q))
+      rw [stationaryRegionChart_symm_of_mem_baseA _ _ _ ht.1.1 h hU, ptA_of_mem ⟨ht.1.1,h⟩]
+    · refine ⟨slitB, h, seamZeroRootB_right (baseEndAnnulus_one_re hC), he.trans ?_⟩
+      change bundleInclusion ((stationaryRegionChart seamSevenRegion seamSevenRegion_fixed).symm (fillInv q)) =
+        bundleInclusion (ptB (fillInv q))
+      rw [stationaryRegionChart_symm_of_mem_baseB _ _ _ ht.1.1 h hU, ptB_of_mem ⟨ht.1.1,h⟩]
+  obtain ⟨B,hb,hr,hx⟩ := hread
+  have htr : bundleInclusion (B.pt (f,w)) ∈ trunc R := hx ▸ ⟨p, (show p.2.2 ≤ R from le_rfl), rfl⟩
+  have h := (native_mem B R ht.1.1 hb).mp htr
+  change sheet R (B.root w) f ∨ sheet R (-B.root w) (-f) at h
+  rw [hr] at h
+  have hs : s ^ 2 = w := halfTurnRoot_sq _
+  obtain ⟨h0,h1,hn⟩ := roots_avoid hs (B.avoids hb)
+  rcases h with hp | hm
+  · have hbnd := (show ‖(f-1) / seamZeroRadius s‖ ≤ _ from hp).trans_lt
+      (bound_lt (pants_neg h0 hn) R)
+    have hα : q.1 = s ^ 2 - 1 := by rw [hs]; change _ = (1 + _) - 1; ring
+    have hcoord : (f-1) / seamZeroRadius s = q.2 * seamZeroCornerScale s := by
+      change ((1 + q.1 ^ 2 * q.2) - 1) / _ = _
+      rw [hα, seamZeroRadius, seamZeroCornerScale]
+      field_simp [sub_ne_zero.mpr h1, seamZeroScale_ne_zero s]
+      ring
+    rw [hcoord, norm_mul] at hbnd
+    nlinarith [mul_le_mul_of_nonneg_left (cornerScale_gt_three hC).le (norm_nonneg q.2)]
+  · have hn' := roots_avoid (s := -s) ((neg_sq s).trans hs) (B.avoids hb)
+    have hbnd := (show ‖(-f-1) / seamZeroRadius (-s)‖ ≤ _ from hm).trans_lt
+      (bound_lt (pants_neg hn'.1 hn'.2.2) R)
+    rw [norm_div, div_lt_iff₀ (norm_pos_iff.mpr (seamZeroRadius_ne_zero hn'.2.1))] at hbnd
+    have htri := norm_add_le (-f-1) (f-2)
+    rw [show -f-1+(f-2) = -(3 : ℂ) by ring, norm_neg] at htri
+    norm_num at htri
+    linarith [norm_seamZeroRadius_lt (-s), show ‖f-2‖ < 3/2 from ht.1.2]
+
+/-- On the filled axis the same raw radius bound follows from the factor four in the
+seam-zero normal coordinate. -/
+theorem seamZeroBarCollar_coreC_radius (p : Domain) (q : fillBlock) (hα : (q : ℂ × ℂ).1 = 0)
+    (he : seamZeroBarCollar p = OpenGlue.inr fillGlue q) : ‖(q : ℂ × ℂ).2‖ < 1 := by
+  have htr : OpenGlue.inr fillGlue q ∈ trunc p.2.2 := he ▸ ⟨p, (show p.2.2 ≤ p.2.2 from le_rfl), rfl⟩
+  have h := (fill_core p.2.2 q hα).mp htr
+  have hs : Complex.sqrt (1 : ℂ) = 1 := by
+    simpa only [one_pow] using slit_sqrt_sq_of_re_pos (s := 1) (by norm_num)
+  have hcoord : seamZeroFillParameters q = (4 * (q : ℂ × ℂ).2, 1) := by
+    norm_num [seamZeroFillParameters, hα, seamZeroCornerScale, seamZeroScale, hs, mul_comm]
+  rw [hcoord] at h
+  have hd := h.trans_lt (bound_lt (pants_neg one_ne_zero (by norm_num)) p.2.2)
+  change ‖4 * (q : ℂ × ℂ).2‖ < 3 at hd
+  rw [norm_mul] at hd
+  norm_num at hd
+  linarith
 
 end ExoticS4.KnotBar
