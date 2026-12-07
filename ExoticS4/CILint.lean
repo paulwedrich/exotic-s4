@@ -1762,6 +1762,7 @@ import ExoticS4.Paper.Manifold.SeamZeroFilling
 import ExoticS4.Paper.Manifold.SeamZeroSlots
 import ExoticS4.Paper.Manifold.SignedCutCollar
 import ExoticS4.Paper.Manifold.SlotCompatibility
+import ExoticS4.Paper.Manifold.StationaryCableB
 import ExoticS4.Paper.Manifold.StationaryMidpointHomology
 import ExoticS4.Paper.Manifold.StationarySeams
 import ExoticS4.Paper.Manifold.StationarySections
