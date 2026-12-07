@@ -24,7 +24,8 @@ namespace ExoticS4.KnotBar.FourBarAttachment
 
 open BarAttachment ProductBar
 
-private theorem mapLoops_eq_pathGroupMap {X Y : Type} [TopologicalSpace X] [TopologicalSpace Y]
+/-- The geometric loop maps agree in the two traversal-order presentations. -/
+theorem mapLoops_eq_pathGroupMap {X Y : Type} [TopologicalSpace X] [TopologicalSpace Y]
     (f : C(X, Y)) (x : X) : mapLoops f x = PathGroup.map f x := by
   apply MonoidHom.ext
   intro z
@@ -34,7 +35,8 @@ private theorem mapLoops_eq_pathGroupMap {X Y : Type} [TopologicalSpace X] [Topo
   simp [mapLoops, toPathClass, pathClass]
   rfl
 
-private theorem mapLoops_comp {X Y Z : Type} [TopologicalSpace X] [TopologicalSpace Y] [TopologicalSpace Z]
+/-- Continuous composition induces composition of the native loop maps. -/
+theorem mapLoops_comp {X Y Z : Type} [TopologicalSpace X] [TopologicalSpace Y] [TopologicalSpace Z]
     (f : C(X, Y)) (g : C(Y, Z)) (x : X) :
     mapLoops (g.comp f) x = (mapLoops g (f x)).comp (mapLoops f x) := by
   simp only [mapLoops_eq_pathGroupMap, PathGroup.map_comp]
@@ -50,7 +52,8 @@ private theorem mapBasedLoops_eq_one_of_mapLoops_eq_one
   simp [mapLoops] at hz
   simp [hz]
 
-private theorem comp_rightLoops_eq_one
+/-- If the right inclusion dies after a continuous map, so do its based conjugates. -/
+theorem comp_rightLoops_eq_one
     {M N Y : Type} [TopologicalSpace M] [TopologicalSpace N] [TopologicalSpace Y]
     {e : OpenPartialHomeomorph M N} {x : M} {y : N} (k : Arrow (OpenGlue.inl e x) (OpenGlue.inr e y))
     (f : C(OpenGlue e, Y))
