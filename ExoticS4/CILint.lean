@@ -1618,6 +1618,7 @@ import ExoticS4.Paper.Manifold.FiberMeridians
 import ExoticS4.Paper.Manifold.FiberWinding
 import ExoticS4.Paper.Manifold.FixedHoleSlots
 import ExoticS4.Paper.Manifold.FixedHoleTransport
+import ExoticS4.Paper.Manifold.FourBarAttachment
 import ExoticS4.Paper.Manifold.FourPlatCapBasing
 import ExoticS4.Paper.Manifold.FourPlatChartPi1
 import ExoticS4.Paper.Manifold.FourPlatCoverPresentation

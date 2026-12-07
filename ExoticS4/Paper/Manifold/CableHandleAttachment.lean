@@ -189,6 +189,31 @@ theorem matchedCore_trivial_of_remaining :
 
 end Matched
 
+/-- The bar-03 comparison is needed only after the core image becomes abelian
+and the two exchanged meridians agree (X l.800–839). -/
+theorem taperedCore_trivial_of_bar03_stage {G : Type*} [Group G]
+    (h₁₂ : a 1 + b 1 = 0) (h₄₅ : c 1 + d 1 = 1)
+    (φ : PathGroup (Space H roundedProductBarPiece a b c d taperedEndCollars)
+      (coreMap H roundedProductBarPiece a b c d taperedEndCollars oBase) →* G) :
+    let i := coreRead H roundedProductBarPiece a b c d taperedEndCollars φ
+    let p := i (pathClass oLoopP)
+    let q := i (pathClass oLoopQ)
+    let y := i (pathClass oLoopY)
+    let B := i (pathClass oLoopB)
+    (p = q → Commute p y → Commute p B → Commute y B →
+      ∃ τ : G, Commute τ (Pi1.slope p y B 3) ∧
+        τ * Pi1.slope p y B 8 * τ⁻¹ = Pi1.slope p y B 3 * (Pi1.slope p y B 9)⁻¹) →
+      ∀ z, i z = 1 := by
+  intro i p q y B bar03 z
+  obtain ⟨⟨ψ, e⟩, bar45, bar12⟩ := restrictedStages H a b c d taperedEndCollars h₁₂ h₄₅ φ
+  have cable := taperedCable_globalTransport ψ
+  have exc := taperedCable_exceptionalStage ψ
+  dsimp only at cable exc
+  rw [e] at cable exc
+  apply ospace_hom_eq_one_of_barTransport i _ z
+  exact Pi1.BarTransport.of_stages (bundleRel_map i ospace_bundleRel) cable bar45
+    (fun hpq hpy hpB hyB ↦ ⟨bar12 hpq hpy hpB hyB, bar03 hpq hpy hpB hyB, exc hpq hpy hpB hyB⟩)
+
 /-- In the attachment with bars 12 and 45 and the tapered cable, the bar-03
 comparison suffices to kill the entire core in every based image (X l.816–839). -/
 theorem taperedCore_trivial_of_bar03 {G : Type*} [Group G]
@@ -202,14 +227,8 @@ theorem taperedCore_trivial_of_bar03 {G : Type*} [Group G]
     (∃ τ : G, Commute τ (Pi1.slope p y B 3) ∧
       τ * Pi1.slope p y B 8 * τ⁻¹ = Pi1.slope p y B 3 * (Pi1.slope p y B 9)⁻¹) →
       ∀ z, i z = 1 := by
-  intro i p y B bar03 z
-  obtain ⟨⟨ψ, e⟩, bar45, bar12⟩ := restrictedStages H a b c d taperedEndCollars h₁₂ h₄₅ φ
-  have cable := taperedCable_globalTransport ψ
-  have exc := taperedCable_exceptionalStage ψ
-  dsimp only at cable exc
-  rw [e] at cable exc
-  apply ospace_hom_eq_one_of_barTransport i _ z
-  exact Pi1.BarTransport.of_stages (bundleRel_map i ospace_bundleRel) cable bar45
-    (fun hpq hpy hpB hyB ↦ ⟨bar12 hpq hpy hpB hyB, bar03, exc hpq hpy hpB hyB⟩)
+  intro i p y B bar03
+  exact taperedCore_trivial_of_bar03_stage H a b c d h₁₂ h₄₅ φ
+    (fun _ _ _ _ ↦ bar03)
 
 end ExoticS4.KnotBar.CableHandleAttachment
