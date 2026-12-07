@@ -1,5 +1,6 @@
 import ExoticS4.Paper.Manifold.SeamThreeClosed
 import ExoticS4.Paper.Manifold.SeamZeroClosed
+import ExoticS4.Paper.Manifold.SeamBasing
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
 
 /-!
@@ -62,9 +63,9 @@ private theorem inverse_mark (K : AEndFramedIsotopy) (i : Fin 3) (t : ℝ) {e : 
     · exact aux hrn (by norm_num)
 
 private theorem inverse_lipschitz (F : AEndPlaneMotion ℝ) :
-    ∃ L : ℝ≥0, ∀ t ∈ clockInterval, ∀ f e : ℂ, ‖f‖ ≤ 2 → ‖e‖ ≤ 2 →
+    ∃ L : ℝ≥0, ∀ t ∈ clockInterval, ∀ f e : ℂ, ‖f‖ ≤ 4 → ‖e‖ ≤ 4 →
       ‖((F.atTime t).symm f - 1) ^ 2 - ((F.atTime t).symm e - 1) ^ 2‖ ≤ L * ‖f - e‖ := by
-  let S := clockInterval ×ˢ Metric.closedBall (0 : ℂ) 2
+  let S := clockInterval ×ˢ Metric.closedBall (0 : ℂ) 4
   have hs : ContDiff ℝ ∞ (fun q : ℝ × ℂ ↦ ((F.atTime q.1).symm q.2 - 1) ^ 2) :=
     (F.smooth_symm.sub contDiff_const).pow 2
   obtain ⟨L, hL⟩ := hs.contDiffOn.exists_lipschitzOnWith (s := S) (by simp)
@@ -90,7 +91,7 @@ private theorem sector_bound (K : AEndFramedIsotopy) :
       ‖f‖ = ‖f - e + e‖ := by rw [sub_add_cancel]
       _ ≤ ‖f - e‖ + ‖e‖ := norm_add_le _ _
       _ ≤ 2 := by linarith [show ‖f - e‖ ≤ 1 from hnear]
-  have h := hL i t ht f e hf (by linarith)
+  have h := hL i t ht f e (by linarith) (by linarith)
   rw [inverse_mark K i t he] at h
   change ‖(((motions K i).atTime t).symm ((motions K i).atTime t g) - 1) ^ 2 - 4‖ ≤ _ at h
   rw [Diffeomorph.symm_apply_apply] at h
@@ -242,5 +243,346 @@ theorem exists_disjoint_seamZero_seamThree_subcollar :
   rw [inv_mul_eq_div, div_le_one (Real.sqrt_pos.mpr hr₀)] at hhi
   have hsqrt := Real.sqrt_le_self_iff.mpr (Or.inr hr₁.le)
   nlinarith [sq_nonneg (r - 1)]
+
+/-- Each A-end sector sends its middle model puncture to the stationary y puncture. -/
+private theorem inverse_mark_y (i : Fin 3) (t : ℝ) :
+    (((motions K i).atTime t).symm 3 - 1) ^ 2 = 0 := by
+  have hm : (motions K i).atTime t 1 = 3 := by
+    have hK := K.fixed t 1 (by simp [punctures])
+    have hr := rightHalfTwist_punctures.2.1
+    have hf := (fullTwist_punctures (s := -1) (.inr rfl)).2.2
+    have hh := (halfTwist_punctures (s := -1) (.inr rfl)).2.2
+    fin_cases i
+    · change (aEndLowerMotion K).atTime t 1 = 3
+      rw [aEndLowerMotion_apply, hK, hr, hf]
+    · change (aEndLeftMotion K).atTime t 1 = 3
+      rw [aEndLeftMotion_apply, hK, hr, aEndReturn, hf, hh]
+    · exact hr
+  rw [← hm, Diffeomorph.symm_apply_apply, sub_self, zero_pow (by decide : (2 : ℕ) ≠ 0)]
+
+private theorem stationaryBase (U : TopologicalSpace.Opens (ℂ × ℂ))
+    (hU : ∀ w f, (f,w) ∈ U → pw (-1) w f = f) {q : ℂ × ℂ}
+    (hq : q ∈ (stationaryRegionOSpaceChart U hU).target) :
+    filledBase ((stationaryRegionOSpaceChart U hU).symm q) = q.2 := by
+  rw [stationaryRegionOSpaceChart_target, stationaryRegionChart_target] at hq
+  change BundleSpace.proj ((stationaryRegionChart U hU).symm q) = _
+  rcases (Set.ext_iff.mp baseA_union_baseB q.2).mpr hq.2.2 with hA | hB
+  · rw [stationaryRegionChart_symm_of_mem_baseA U hU q hq.1 hA hq.2.1]
+    rfl
+  · rw [stationaryRegionChart_symm_of_mem_baseB U hU q hq.1 hB hq.2.1]
+    rfl
+
+private theorem stationaryReads (U : TopologicalSpace.Opens (ℂ × ℂ))
+    (hU : ∀ w f, (f,w) ∈ U → pw (-1) w f = f) {q : ℂ × ℂ}
+    (hq : q ∈ (stationaryRegionOSpaceChart U hU).target) (hw : 1 < ‖q.2‖) :
+    reads q.1 (aEndChart ((stationaryRegionOSpaceChart U hU).symm q)) := by
+  rw [stationaryRegionOSpaceChart_target, stationaryRegionChart_target] at hq
+  rcases (Set.ext_iff.mp baseA_union_baseB q.2).mpr hq.2.2 with hA | hB
+  · rw [stationaryRegionOSpaceChart_symm_ptA (hfix := hU) ⟨hq.1,hA⟩ hq.2.1]
+    exact reads_first hq.1 hA hw
+  · rw [stationaryRegionOSpaceChart_symm_ptB (hfix := hU) ⟨hq.1,hB⟩ hq.2.1]
+    exact reads_second hq.1 hB hw
+
+private theorem seamOne_invariant_bound :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ p : Domain, let x := seamOneCollar p
+      1 < ‖filledBase x‖ → ‖filledBase x‖ * ‖invariant (aEndChart x)‖ ≤ C ∧
+        ‖invariant (aEndChart x)‖ ≤ C * ‖(seamOneCoord p).1 - 3‖ := by
+  choose L hL using fun i : Fin 3 ↦ inverse_lipschitz (motions K i)
+  let C := (Finset.univ.sup L : ℝ≥0)
+  refine ⟨C, C.coe_nonneg, ?_⟩
+  intro p x hw
+  let q := seamOneCoord p
+  have hq : q ∈ seamOneImage := seamOneCoord_mem p
+  have he : x = (stationaryRegionOSpaceChart (stationaryFiberRegion seamOneFiber)
+      (fun w f h ↦ seamOneFiber_fixed w f h)).symm q := seamOneChart_symm_eq_region _ hq
+  have hs : filledBase x = q.2 := (congrArg filledBase he).trans
+    (stationaryBase _ _ (mem_region_target_one hq))
+  have hr : 1 < ‖q.2‖ := hs ▸ hw
+  have hnear : ‖q.1 - 3‖ < 1 / 16 := hq.2.2.trans (by linarith [pantsTaper_lt_one q.2])
+  have hn : ‖q.1‖ ≤ 4 := by
+    have htri := norm_sub_norm_le q.1 (3 : ℂ)
+    norm_num at htri
+    linarith
+  have hread := stationaryReads _ _ (mem_region_target_one hq) hr
+  rw [← he] at hread
+  obtain ⟨i,t,g,ht,hg,hI⟩ := hread
+  have hh := hL i t ht q.1 3 hn (by norm_num)
+  rw [inverse_mark_y i t, sub_zero, ← hg, Diffeomorph.symm_apply_apply, hI, hg] at hh
+  have hr' : ‖q.1 - 3‖ * ‖q.2‖ ≤ 1 := by
+    have hprod := mul_le_mul_of_nonneg_right hq.2.2.le (norm_nonneg q.2)
+    have hmul := pantsTaper_mul_norm_sq_le_one q.2
+    have hbound := mul_le_mul_of_nonneg_left (le_self_pow₀ hr.le (by norm_num : (2 : ℕ) ≠ 0))
+      (pantsTaper_nonneg q.2)
+    linarith
+  have hC : (L i : ℝ) ≤ C := by exact_mod_cast Finset.le_sup (f := L) (Finset.mem_univ i)
+  refine ⟨?_, hh.trans (mul_le_mul_of_nonneg_right hC (norm_nonneg _))⟩
+  rw [hs]
+  calc
+    ‖q.2‖ * ‖invariant (aEndChart x)‖ ≤ ‖q.2‖ * ((L i : ℝ) * ‖q.1 - 3‖) :=
+      mul_le_mul_of_nonneg_left hh (norm_nonneg _)
+    _ = (L i : ℝ) * (‖q.1 - 3‖ * ‖q.2‖) := by ring
+    _ ≤ (L i : ℝ) * 1 := mul_le_mul_of_nonneg_left hr' (L i).coe_nonneg
+    _ ≤ C := by simpa only [mul_one] using hC
+
+/-- The actual overlap of seam three and the stationary y collar has bounded
+base modulus in the A end. -/
+theorem exists_seamThree_seamOne_base_bound :
+    ∃ R : ℝ, ∀ x ∈ range seamThreeBarCollar ∩ range seamOneCollar, ‖filledBase x‖ ≤ R := by
+  obtain ⟨C,hC,hb⟩ := seamOne_invariant_bound
+  refine ⟨C ^ 2, ?_⟩
+  rintro _ ⟨⟨v,rfl⟩, ⟨p,hp⟩⟩
+  let x := seamThreeBarCollar v
+  let r := ‖filledBase x‖
+  let z : ℂ := v.2.1
+  have hr : 256 < r := seamThreeBarCollar_base_bound v
+  have hr₁ : 1 < r := by linarith
+  have h : r * ‖invariant (aEndChart x)‖ ≤ C := by
+    change ‖filledBase x‖ * ‖invariant (aEndChart x)‖ ≤ C
+    rw [← show seamOneCollar p = x from hp]
+    exact (hb p (by rw [hp]; exact hr₁)).1
+  have he : invariant (aEndChart x) = 4 * z := congrArg Prod.snd
+    (seamThreeBarCollar_coordinates v)
+  rw [he, norm_mul] at h
+  norm_num at h
+  have hz : r * ‖z‖ ≤ C := by nlinarith [mul_nonneg (by linarith : 0 ≤ r) (norm_nonneg z)]
+  have hs := (seamThreeBarCollar_radius_bounds v).1
+  have hx : x ∈ aEndChart.source := ((mem_seamThreeBarCollar_target _).mp
+    (seamThreeBarCollar.map_source (seamThreeBarCollar_source ▸ mem_univ v))).1
+  rw [aEndChart_snd_eq_filledBase hx] at hs
+  have hτ : (Real.sqrt r)⁻¹ ≤ ‖z‖ ^ 2 := by
+    change (Real.sqrt r)⁻¹ < (1 / 16 : ℝ) * ‖z‖ ^ 2 at hs
+    linarith [sq_nonneg ‖z‖]
+  have hsq := pow_le_pow_left₀ (mul_nonneg (le_of_lt (by linarith : 0 < r)) (norm_nonneg z)) hz 2
+  have hhi : (Real.sqrt r)⁻¹ * r ^ 2 ≤ C ^ 2 := calc
+    _ ≤ ‖z‖ ^ 2 * r ^ 2 := mul_le_mul_of_nonneg_right hτ (sq_nonneg _)
+    _ = (r * ‖z‖) ^ 2 := by ring
+    _ ≤ C ^ 2 := hsq
+  rw [inv_mul_eq_div, div_le_iff₀ (Real.sqrt_pos.mpr (by linarith : 0 < r))] at hhi
+  have hsqrt := Real.sqrt_le_self_iff.mpr (Or.inr hr₁.le)
+  exact le_of_mul_le_mul_right (by nlinarith [mul_le_mul_of_nonneg_left hsqrt (sq_nonneg C)])
+    (by linarith : 0 < r)
+
+/-- The native overlap of seam three and the stationary y collar is contained
+in a compact subset of the filled core. -/
+theorem exists_isCompact_seamThree_seamOne :
+    ∃ S : Set OSpace, IsCompact S ∧ range seamThreeBarCollar ∩ range seamOneCollar ⊆ S := by
+  obtain ⟨R,hR⟩ := exists_seamThree_seamOne_base_bound
+  obtain ⟨C,hC,hb⟩ := seamOne_invariant_bound
+  let M := max R 256
+  let δ := (1 / M) / (C + 1) ^ 2
+  have hM : 0 < M := lt_of_lt_of_le (by norm_num) (le_max_right _ _)
+  have hδ : 0 < δ := by dsimp [δ]; positivity
+  let Q : Set (ℂ × ℂ) :=
+    (Metric.closedBall 3 (1 / 16) \ Metric.ball 3 δ) ×ˢ
+      (Metric.closedBall 0 M \ Metric.ball 0 256)
+  have hQt : Q ⊆ seamOneChart.target := by
+    rw [seamOneChart_target]
+    rintro ⟨f,w⟩ ⟨⟨hf, hδ'⟩, ⟨_, hw⟩⟩
+    rw [Metric.mem_closedBall, dist_eq_norm] at hf
+    have hdf : δ ≤ ‖f - 3‖ := by simpa [Metric.mem_ball, dist_eq_norm] using hδ'
+    have hbw : 256 ≤ ‖w‖ := by simpa [Metric.mem_ball, dist_zero_right] using hw
+    refine ⟨⟨lt_of_lt_of_le hδ hdf, by linarith⟩, ?_, ?_⟩
+    · rintro rfl
+      norm_num at hbw
+    · rintro rfl
+      norm_num at hbw
+  have hQc : IsCompact Q := ((isCompact_closedBall _ _).diff Metric.isOpen_ball).prod
+    ((isCompact_closedBall _ _).diff Metric.isOpen_ball)
+  refine ⟨seamOneChart.symm '' Q,
+    hQc.image_of_continuousOn (seamOneChart.continuousOn_symm.mono hQt), ?_⟩
+  rintro x ⟨⟨v,hv⟩, ⟨p,hp⟩⟩
+  let r := ‖filledBase x‖
+  let z : ℂ := v.2.1
+  let q := seamOneCoord p
+  let d := ‖q.1 - 3‖
+  have hr : 256 < r := by
+    change 256 < ‖filledBase x‖
+    rw [← hv]
+    exact seamThreeBarCollar_base_bound v
+  have hr₁ : 1 < r := by linarith
+  have hrM : r ≤ M := (hR x ⟨⟨v,hv⟩, ⟨p,hp⟩⟩).trans (le_max_left _ _)
+  have hq : q ∈ seamOneImage := seamOneCoord_mem p
+  have hs : filledBase x = q.2 := hp ▸ ((congrArg filledBase
+    (seamOneChart_symm_eq_region q hq)).trans (stationaryBase _ _ (mem_region_target_one hq)))
+  have hd : d < 1 / 16 := hq.2.2.trans (by linarith [pantsTaper_lt_one q.2])
+  have hI : invariant (aEndChart x) = 4 * z := hv ▸ congrArg Prod.snd
+    (seamThreeBarCollar_coordinates v)
+  have hb' : ‖invariant (aEndChart x)‖ ≤ C * d :=
+    hp ▸ (hb p (hp.symm ▸ hr₁)).2
+  rw [hI, norm_mul] at hb'
+  norm_num at hb'
+  have hd0 : 0 ≤ d := norm_nonneg _
+  have hz : ‖z‖ ≤ (C + 1) * d := by nlinarith [mul_nonneg hC hd0]
+  have hsource : x ∈ aEndChart.source := hv ▸ ((mem_seamThreeBarCollar_target _).mp
+    (seamThreeBarCollar.map_source (seamThreeBarCollar_source ▸ mem_univ v))).1
+  have ht := (seamThreeBarCollar_radius_bounds v).1
+  change (Real.sqrt ‖(aEndChart (seamThreeBarCollar v)).2‖)⁻¹ < (1 / 16 : ℝ) * ‖z‖ ^ 2 at ht
+  rw [hv, aEndChart_snd_eq_filledBase hsource] at ht
+  have hτ : (Real.sqrt r)⁻¹ ≤ ‖z‖ ^ 2 := by
+    change (Real.sqrt r)⁻¹ < (1 / 16 : ℝ) * ‖z‖ ^ 2 at ht
+    linarith [sq_nonneg ‖z‖]
+  have hsqrt : Real.sqrt r ≤ M := (Real.sqrt_le_self_iff.mpr (.inr hr₁.le)).trans hrM
+  have hh : 1 / M ≤ (C + 1) ^ 2 * d := calc
+    _ ≤ (Real.sqrt r)⁻¹ := by
+      simpa only [one_div] using one_div_le_one_div_of_le
+        (Real.sqrt_pos.mpr (by linarith : 0 < r)) hsqrt
+    _ ≤ ‖z‖ ^ 2 := hτ
+    _ ≤ ((C + 1) * d) ^ 2 := pow_le_pow_left₀ (norm_nonneg z) hz 2
+    _ = (C + 1) ^ 2 * d ^ 2 := by rw [mul_pow]
+    _ ≤ (C + 1) ^ 2 * d := mul_le_mul_of_nonneg_left
+          (by nlinarith [mul_nonneg hd0 (show 0 ≤ 1 - d by linarith)])
+          (sq_nonneg _)
+  have hgap : δ ≤ d := (div_le_iff₀ (by positivity)).mpr (by simpa only [mul_comm d] using hh)
+  refine ⟨q, ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩⟩, hp⟩
+  · simpa only [Metric.mem_closedBall, dist_eq_norm] using hd.le
+  · simpa only [Metric.mem_ball, dist_eq_norm, not_lt] using hgap
+  · simpa only [Metric.mem_closedBall, dist_zero_right, ← hs] using hrM
+  · simpa only [Metric.mem_ball, dist_zero_right, not_lt, ← hs] using hr.le
+
+private theorem twist_norm_bound (c : ℂ) (θ : ℝ) (ρ : ℝ → ℝ) (z : ℂ) :
+    ‖twist c θ ρ z‖ ≤ ‖z‖ + 2 * ‖c‖ := by
+  have he := normSq_twist_sub c θ ρ z
+  simp only [Complex.normSq_eq_norm_sq] at he
+  have hs := (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp he
+  linarith [norm_sub_norm_le (twist c θ ρ z) c, norm_sub_le z c]
+
+set_option maxHeartbeats 600000 in
+private theorem sectors_norm_bound :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ (i : Fin 3) (t : ℝ), t ∈ clockInterval →
+      ∀ g : ℂ, ‖(motions K i).atTime t g‖ ≤ C + ‖g - 1‖ := by
+  obtain ⟨ε,R,_,_,_,hfar⟩ := K.germs
+  let S := clockInterval ×ˢ Metric.closedBall (1 : ℂ) R
+  let F : ℝ × ℂ → ℂ := fun p ↦ K.motion.atTime p.1 p.2
+  have hcomp : IsCompact (F '' S) :=
+    (isCompact_Icc.prod (isCompact_closedBall _ _)).image K.motion.smooth.continuous
+  obtain ⟨M,hM⟩ := (Metric.isBounded_iff_subset_closedBall 0).mp hcomp.isBounded
+  let C := max M 1 + 8
+  have hC : 0 ≤ C := by dsimp [C]; linarith [le_max_right M (1 : ℝ)]
+  refine ⟨C,hC,fun i t ht g ↦ ?_⟩
+  have hK : ‖K.motion.atTime t g‖ ≤ max M 1 + ‖g - 1‖ := by
+    by_cases h : R ≤ ‖g - 1‖
+    · rw [hfar t g h]
+      have htri := norm_add_le (1 : ℂ)
+        ((g - 1) * Complex.exp (-((aEndAngle (Real.smoothTransition t) : ℂ) * Complex.I)))
+      have hphase : -((aEndAngle (Real.smoothTransition t) : ℂ) * Complex.I) =
+          ((-aEndAngle (Real.smoothTransition t) : ℝ) : ℂ) * Complex.I := by push_cast; ring
+      rw [hphase, norm_one, norm_mul, Complex.norm_exp_ofReal_mul_I, mul_one] at htri
+      rw [hphase]
+      linarith [le_max_right M (1 : ℝ)]
+    · have hmem : F (t,g) ∈ Metric.closedBall (0 : ℂ) M :=
+        hM ⟨(t,g),⟨ht,by
+          rw [Metric.mem_closedBall, dist_eq_norm]
+          exact (lt_of_not_ge h).le⟩,rfl⟩
+      rw [Metric.mem_closedBall, dist_zero_right] at hmem
+      change ‖K.motion.atTime t g‖ ≤ M at hmem
+      linarith [le_max_left M (1 : ℝ), norm_nonneg (g - 1)]
+  have hhalf (z : ℂ) : ‖rightHalfTwist z‖ ≤ ‖z‖ + 4 := by
+    unfold rightHalfTwist
+    have hb := twist_norm_bound 2 Real.pi twistProfile z
+    norm_num at hb
+    exact hb
+  have hfull (z : ℂ) : ‖fullTwist (-1) z‖ ≤ ‖z‖ + 4 := by
+    unfold fullTwist
+    rw [show (-1 : ℝ) * (2 * Real.pi) = -(2 * Real.pi) by ring]
+    have hb := twist_norm_bound 2 (-(2 * Real.pi)) twistProfile z
+    norm_num at hb
+    exact hb
+  have hreturn (z : ℂ) : ‖aEndReturn z‖ ≤ ‖z‖ + 4 := by
+    unfold aEndReturn halfTwist
+    have hh := twist_norm_bound 0 ((-1 : ℝ) * Real.pi) twistProfile (fullTwist (-1) z)
+    simp only [norm_zero, mul_zero, add_zero] at hh
+    exact hh.trans (hfull z)
+  fin_cases i
+  · change ‖(aEndLowerMotion K).atTime t g‖ ≤ _
+    rw [aEndLowerMotion_apply]
+    linarith [hhalf (K.motion.atTime t g), hfull (rightHalfTwist (K.motion.atTime t g))]
+  · change ‖(aEndLeftMotion K).atTime t g‖ ≤ _
+    rw [aEndLeftMotion_apply]
+    linarith [hhalf (K.motion.atTime t g), hreturn (rightHalfTwist (K.motion.atTime t g))]
+  · change ‖rightHalfTwist g‖ ≤ _
+    have hg := norm_sub_norm_le g (1 : ℂ)
+    rw [norm_one] at hg
+    linarith [hhalf g, le_max_right M (1 : ℝ)]
+
+/-- The actual overlap of seam three with the stationary outer fiber collar is
+contained in a compact subset of the filled core. -/
+theorem exists_isCompact_seamThree_seamTwo :
+    ∃ S : Set OSpace, IsCompact S ∧ range seamThreeBarCollar ∩ range seamTwoCollar ⊆ S := by
+  obtain ⟨C,hC,hbound⟩ := sectors_norm_bound
+  let Q : Set (ℂ × ℂ) :=
+    (Metric.closedBall 0 (3 * C + 2) \ Metric.ball 0 16) ×ˢ
+      (Metric.closedBall 0 (C + 1) \ Metric.ball 0 256)
+  have hQt : Q ⊆ seamTwoChart.target := by
+    rw [seamTwoChart_target]
+    rintro ⟨f,w⟩ ⟨⟨_,hf⟩, ⟨_,hw⟩⟩
+    have hf' : 16 ≤ ‖f‖ := by simpa [Metric.mem_ball, dist_zero_right] using hf
+    have hw' : 256 ≤ ‖w‖ := by simpa [Metric.mem_ball, dist_zero_right] using hw
+    refine ⟨show 5 < ‖f‖ by linarith, ?_, ?_⟩
+    · rintro rfl
+      norm_num at hw'
+    · rintro rfl
+      norm_num at hw'
+  have hQc : IsCompact Q := ((isCompact_closedBall _ _).diff Metric.isOpen_ball).prod
+    ((isCompact_closedBall _ _).diff Metric.isOpen_ball)
+  refine ⟨seamTwoChart.symm '' Q,
+    hQc.image_of_continuousOn (seamTwoChart.continuousOn_symm.mono hQt), ?_⟩
+  rintro x ⟨⟨v,hv⟩, ⟨p,hp⟩⟩
+  let r := ‖filledBase x‖
+  let z : ℂ := v.2.1
+  let q := seamTwoCoord p
+  have hpr : seamTwoChart.symm q = x := by
+    change seamTwoChart.symm (seamTwoParam p) = x at hp
+    rwa [seamTwoParam_apply] at hp
+  have hr : 256 < r := by
+    change 256 < ‖filledBase x‖
+    rw [← hv]
+    exact seamThreeBarCollar_base_bound v
+  have hr₁ : 1 < r := by linarith
+  have hq : q ∈ seamTwoImage := seamTwoCoord_mem p
+  have hreg := mem_region_target_two hq
+  have he : x = (stationaryRegionOSpaceChart (stationaryFiberRegion seamTwoFiber)
+      (fun w f h ↦ seamTwoFiber_fixed w f h)).symm q :=
+    hpr.symm.trans (seamTwoChart_symm_eq_region q hq)
+  have hs : filledBase x = q.2 :=
+    (congrArg filledBase he).trans (stationaryBase _ _ hreg)
+  have hqbase : ‖q.2‖ = r := (congrArg norm hs).symm
+  have hlarge : 16 * r ^ 2 < ‖q.1‖ := by
+    have hmul := pantsTaper_mul_norm_sq_le_one q.2
+    rw [hqbase] at hmul
+    calc
+      16 * r ^ 2 < (pantsTaper q.2 * ‖q.1‖) * r ^ 2 :=
+        mul_lt_mul_of_pos_right hq.2 (sq_pos_of_pos (by linarith))
+      _ = (pantsTaper q.2 * r ^ 2) * ‖q.1‖ := by ring
+      _ ≤ ‖q.1‖ := by simpa using mul_le_mul_of_nonneg_right hmul (norm_nonneg q.1)
+  have hread := stationaryReads _ _ hreg (hqbase ▸ hr₁)
+  rw [← he] at hread
+  obtain ⟨i,t,g,ht,hg,hI⟩ := hread
+  have hfg := hbound i t ht g
+  rw [hg] at hfg
+  have hI' : invariant (aEndChart x) = 4 * z := hv ▸ congrArg Prod.snd
+    (seamThreeBarCollar_coordinates v)
+  have hgz : ‖g - 1‖ ^ 2 = 4 * ‖z‖ := by
+    rw [← norm_pow, hI, hI', norm_mul]
+    norm_num
+  have hsource : x ∈ aEndChart.source := hv ▸ ((mem_seamThreeBarCollar_target _).mp
+    (seamThreeBarCollar.map_source (seamThreeBarCollar_source ▸ mem_univ v))).1
+  have hτ := (seamThreeBarCollar_radius_bounds v).2.2
+  change (Real.sqrt ‖(aEndChart (seamThreeBarCollar v)).2‖)⁻¹ * ‖z‖ ^ 2 < 1 / 16 at hτ
+  rw [hv, aEndChart_snd_eq_filledBase hsource, ← div_eq_inv_mul,
+    div_lt_iff₀ (Real.sqrt_pos.mpr (by linarith : 0 < r))] at hτ
+  have hzr : ‖z‖ ≤ r := by
+    have hsqrt := Real.sqrt_le_self_iff.mpr (.inr hr₁.le)
+    nlinarith [sq_nonneg (‖z‖ - r), sq_nonneg (r - 1), norm_nonneg z]
+  have hgr : ‖g - 1‖ ≤ 2 * r := by
+    nlinarith [sq_nonneg (‖g - 1‖ - 2 * r), sq_nonneg (r - 1)]
+  have hrC : r ≤ C + 1 := by
+    nlinarith [sq_nonneg (r - 1)]
+  have hfhi : ‖q.1‖ ≤ 3 * C + 2 := by linarith
+  have hflo : 16 ≤ ‖q.1‖ := by nlinarith [sq_nonneg (r - 1)]
+  refine ⟨q, ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩⟩, hpr⟩
+  · simpa only [Metric.mem_closedBall, dist_zero_right] using hfhi
+  · simpa only [Metric.mem_ball, dist_zero_right, not_lt] using hflo
+  · simpa only [Metric.mem_closedBall, dist_zero_right, hqbase] using hrC
+  · simpa only [Metric.mem_ball, dist_zero_right, not_lt, hqbase] using hr.le
 
 end ExoticS4.KnotBar
