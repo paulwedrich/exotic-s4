@@ -1561,6 +1561,7 @@ import ExoticS4.Paper.Manifold.BarZeroThreeCorePair
 import ExoticS4.Paper.Manifold.BarZeroThreeGlobalTransport
 import ExoticS4.Paper.Manifold.BarZeroThreeMarking
 import ExoticS4.Paper.Manifold.BarZeroThreeSeparation
+import ExoticS4.Paper.Manifold.BarZeroThreeStationarySeparation
 import ExoticS4.Paper.Manifold.BaseEndSeams
 import ExoticS4.Paper.Manifold.Bundle
 import ExoticS4.Paper.Manifold.BundleBaseLoops
