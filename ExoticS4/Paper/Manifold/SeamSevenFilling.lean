@@ -221,6 +221,19 @@ theorem seamSevenWeightedChart_symm_bundle {q : ℂ × ℂ}
       seamSevenWeightedFill seamSevenWeighted_agree seamSevenWeighted_inj hm,
     seamSevenBeforeFill_symm_proj hmem.2.1.1 ⟨hmem.2.1.2, hmem.2.2⟩⟩
 
+/-- Away from the exceptional axis, the weighted target gives the native
+stationary C coordinates. -/
+theorem fillInv_mem_seamSevenProductChart_target {q : ℂ × ℂ}
+    (hq : q ∈ seamSevenWeightedChart.target) (hα : q.1 ≠ 0) (hβ : q.2 ≠ 0) :
+    fillInv q ∈ seamSevenProductChart.target := by
+  rw [seamSevenWeightedChart_target] at hq
+  have ht : q ∈ seamSevenWeightedUnfilled.target := by
+    rw [seamSevenWeightedUnfilled_target]
+    exact ⟨hα, hq.1, hq.2.1, hβ, hq.2.2.1⟩
+  rw [seamSevenWeightedUnfilled, OpenPartialHomeomorph.trans_target,
+    seamSevenBeforeFill_target] at ht
+  exact ht.2
+
 /-- Off the exceptional axis, the weighted chart reads the original rotating C
 region by the corner inverse formula (X l.505–523). -/
 theorem seamSevenWeightedChart_symm_regular {q : ℂ × ℂ}
