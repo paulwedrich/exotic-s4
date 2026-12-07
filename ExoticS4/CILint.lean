@@ -1800,6 +1800,8 @@ import ExoticS4.Paper.Manifold.TableOneHomology
 import ExoticS4.Paper.Manifold.TableOneIndependence
 import ExoticS4.Paper.Manifold.TaperedCableAtlas
 import ExoticS4.Paper.Manifold.TaperedCableTransport
+import ExoticS4.Paper.Manifold.ThreeBarHausdorff
+import ExoticS4.Paper.Manifold.ThreeBarOverlapClosure
 import ExoticS4.Paper.Manifold.TransportLoops
 import ExoticS4.Paper.Manifold.Twist
 import ExoticS4.Paper.Manifold.TwoHandleBarTransport
