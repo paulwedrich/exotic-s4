@@ -37,7 +37,8 @@ private theorem right_chart (p : Section × Band) :
     seamSevenWeightedChart (taperedRightCollar p) = (taperedProduct p).val :=
   seamSevenWeightedChart.right_inv (taperedBlock_subset (taperedProduct p))
 
-private theorem right_base (p : Section × Band) :
+/-- The original C base of a point in the tapered right end. -/
+theorem taperedRightCollar_base (p : Section × Band) :
     filledBase (taperedRightCollar p) = 1 + (taperedProduct p).val.1 := by
   let q := (taperedProduct p).val
   have ht := taperedBlock_subset (taperedProduct p)
@@ -75,7 +76,8 @@ private theorem right_radius_lower (p : Section × Band) :
     (div_nonneg (sub_nonneg.mpr hr.2.le) (sub_nonneg.mpr hr.1.le))
   linarith [Complex.normSq_nonneg (sectionOrbit p.1.val)]
 
-private theorem right_edge_estimate (p : Section × Band) :
+/-- The C base tends to 1 at the inner edge of the tapered right end. -/
+theorem taperedRightCollar_edge_estimate (p : Section × Band) :
     (2 - p.2.val) * ‖filledBase (taperedRightCollar p) - 1‖ ^ 4 / 2 ≤ p.2.val - 1 / 2 := by
   let q := (taperedProduct p).val
   let r := p.2.val
@@ -83,7 +85,7 @@ private theorem right_edge_estimate (p : Section × Band) :
   have hr := p.2.property
   have hρ : 1 / 2 ≤ ‖q.2‖ := by linarith [right_radius_lower p, hr.2]
   have ho : seamSevenOrbitValue q = z := taperedProduct_orbit p
-  rw [right_base, add_sub_cancel_left]
+  rw [taperedRightCollar_base, add_sub_cancel_left]
   change (2 - r) * ‖q.1‖ ^ 4 / 2 ≤ r - 1 / 2
   have hd : Complex.normSq z = ‖q.1‖ ^ 4 * ‖q.2‖ ^ 2 := by
     rw [← ho, Complex.normSq_eq_norm_sq, seamSevenOrbitValue, norm_mul, norm_pow]
@@ -164,7 +166,7 @@ private theorem right_graph_closed :
       apply (isClosed_le hcont (continuous_height.sub continuous_const)).closure_subset
         ((closure_mono ?_) hp)
       rintro _ ⟨a, rfl⟩
-      exact right_edge_estimate a
+      exact taperedRightCollar_edge_estimate a
     have hx : filledBase p.1 = 1 := by
       by_contra! h
       have hh := pow_pos (norm_pos_iff.mpr (sub_ne_zero.mpr h)) 4

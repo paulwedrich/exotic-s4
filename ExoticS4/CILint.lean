@@ -1588,6 +1588,7 @@ import ExoticS4.Paper.Manifold.CableOrbitMatch
 import ExoticS4.Paper.Manifold.CableOrdinaryBasing
 import ExoticS4.Paper.Manifold.CableOrdinaryMarks
 import ExoticS4.Paper.Manifold.CableOrdinarySlope
+import ExoticS4.Paper.Manifold.CableSeamOneEdge
 import ExoticS4.Paper.Manifold.CableSeamSixProduct
 import ExoticS4.Paper.Manifold.CableSeamZeroLimit
 import ExoticS4.Paper.Manifold.CableSeamZeroOverlap
