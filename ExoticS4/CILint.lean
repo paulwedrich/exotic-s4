@@ -680,6 +680,7 @@ import ExoticS4.Lib.Homological.DGCat.DerivedChangeOfRings
 import ExoticS4.Lib.Homological.DGCat.DualNumberDiagonal
 import ExoticS4.Lib.Homological.DGCat.DualNumberStringPrime
 import ExoticS4.Lib.Homological.DGCat.DualNumbers
+import ExoticS4.Lib.Homological.DGCat.EvenBarLength
 import ExoticS4.Lib.Homological.DGCat.FirstPageSupport
 import ExoticS4.Lib.Homological.DGCat.FullBar
 import ExoticS4.Lib.Homological.DGCat.GradedLiftSupport
