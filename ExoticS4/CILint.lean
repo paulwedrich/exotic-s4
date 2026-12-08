@@ -1869,6 +1869,7 @@ import ExoticS4.Paper.Manifold.SatelliteFilling
 import ExoticS4.Paper.Manifold.SatelliteFiniteLegMatch
 import ExoticS4.Paper.Manifold.SatelliteFiniteLegNormalization
 import ExoticS4.Paper.Manifold.SatelliteFiniteLegRadii
+import ExoticS4.Paper.Manifold.SatelliteGlobalSmoothAnnuli
 import ExoticS4.Paper.Manifold.SatelliteGluedExterior
 import ExoticS4.Paper.Manifold.SatelliteGroup
 import ExoticS4.Paper.Manifold.SatelliteInnerCorner
