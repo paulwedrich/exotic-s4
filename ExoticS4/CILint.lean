@@ -1915,6 +1915,7 @@ import ExoticS4.Paper.Manifold.SatelliteSlitBicollar
 import ExoticS4.Paper.Manifold.SatelliteSmoothCuffParam
 import ExoticS4.Paper.Manifold.SatelliteSmoothEmbeddedCuff
 import ExoticS4.Paper.Manifold.SatelliteSmoothNormalFrame
+import ExoticS4.Paper.Manifold.SatelliteSmoothStandardMarking
 import ExoticS4.Paper.Manifold.SatelliteSmoothTube
 import ExoticS4.Paper.Manifold.SatelliteStandardBoundary
 import ExoticS4.Paper.Manifold.SatelliteStandardCuffPhase
