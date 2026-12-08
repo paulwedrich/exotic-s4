@@ -1875,6 +1875,7 @@ import ExoticS4.Paper.Manifold.SatelliteInnerCorner
 import ExoticS4.Paper.Manifold.SatelliteInnerTransition
 import ExoticS4.Paper.Manifold.SatelliteInteriorComparison
 import ExoticS4.Paper.Manifold.SatelliteIntrinsicBoundary
+import ExoticS4.Paper.Manifold.SatelliteIntrinsicCuffMarking
 import ExoticS4.Paper.Manifold.SatelliteIntrinsicFaces
 import ExoticS4.Paper.Manifold.SatelliteIntrinsicOuterStrips
 import ExoticS4.Paper.Manifold.SatelliteIntrinsicSelfCollars
@@ -1916,8 +1917,11 @@ import ExoticS4.Paper.Manifold.SatelliteSmoothEmbeddedCuff
 import ExoticS4.Paper.Manifold.SatelliteSmoothNormalFrame
 import ExoticS4.Paper.Manifold.SatelliteSmoothTube
 import ExoticS4.Paper.Manifold.SatelliteStandardBoundary
+import ExoticS4.Paper.Manifold.SatelliteStandardCuffPhase
+import ExoticS4.Paper.Manifold.SatelliteStandardPerimeter
 import ExoticS4.Paper.Manifold.SatelliteStandardSelfBands
 import ExoticS4.Paper.Manifold.SatelliteStrictSelfLegs
+import ExoticS4.Paper.Manifold.SatelliteStrictStandardCuffs
 import ExoticS4.Paper.Manifold.SatelliteThreeCollarTargets
 import ExoticS4.Paper.Manifold.SatelliteVanKampen
 import ExoticS4.Paper.Manifold.SeamBarAttachment
@@ -1953,6 +1957,8 @@ import ExoticS4.Paper.Manifold.SeamZeroPrintedCycle
 import ExoticS4.Paper.Manifold.SeamZeroSlots
 import ExoticS4.Paper.Manifold.SignedCutCollar
 import ExoticS4.Paper.Manifold.SlotCompatibility
+import ExoticS4.Paper.Manifold.StandardPantsConjugation
+import ExoticS4.Paper.Manifold.StandardPantsExchange
 import ExoticS4.Paper.Manifold.StationaryCableB
 import ExoticS4.Paper.Manifold.StationaryCableC
 import ExoticS4.Paper.Manifold.StationaryMidpointHomology
