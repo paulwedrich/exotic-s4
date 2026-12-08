@@ -1880,6 +1880,7 @@ import ExoticS4.Paper.Manifold.SatelliteIntrinsicFaces
 import ExoticS4.Paper.Manifold.SatelliteIntrinsicOuterStrips
 import ExoticS4.Paper.Manifold.SatelliteIntrinsicSelfCollars
 import ExoticS4.Paper.Manifold.SatelliteIntrinsicStandardBoundary
+import ExoticS4.Paper.Manifold.SatelliteIntrinsicThreeCollars
 import ExoticS4.Paper.Manifold.SatelliteKnotCollar
 import ExoticS4.Paper.Manifold.SatelliteLink
 import ExoticS4.Paper.Manifold.SatelliteOneHoleContour
@@ -1914,6 +1915,7 @@ import ExoticS4.Paper.Manifold.SatelliteSixLegMarking
 import ExoticS4.Paper.Manifold.SatelliteSlitBicollar
 import ExoticS4.Paper.Manifold.SatelliteSmoothCuffParam
 import ExoticS4.Paper.Manifold.SatelliteSmoothEmbeddedCuff
+import ExoticS4.Paper.Manifold.SatelliteSmoothExternalCollar
 import ExoticS4.Paper.Manifold.SatelliteSmoothNormalFrame
 import ExoticS4.Paper.Manifold.SatelliteSmoothStandardMarking
 import ExoticS4.Paper.Manifold.SatelliteSmoothTube
