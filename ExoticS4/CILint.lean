@@ -726,6 +726,7 @@ import ExoticS4.Lib.Homological.DGCat.WidthQuotientDiagonal
 import ExoticS4.Lib.Homological.DGCat.Yoneda
 import ExoticS4.Lib.Homological.DeformationRetract
 import ExoticS4.Lib.Homological.DirectedComplex
+import ExoticS4.Lib.Homological.EndTelescopeCompare
 import ExoticS4.Lib.Homological.EndTelescopeFractions
 import ExoticS4.Lib.Homological.EndTelescopeFractionsMulti
 import ExoticS4.Lib.Homological.EndTelescopeFractionsShift
@@ -1543,6 +1544,7 @@ import ExoticS4.Paper.Handles.CuffKernelSplitting
 import ExoticS4.Paper.Handles.CuffMarkedConstantJet
 import ExoticS4.Paper.Handles.CuffMarking
 import ExoticS4.Paper.Handles.JetTelescope
+import ExoticS4.Paper.Handles.JetTelescopeShift
 import ExoticS4.Paper.Handles.MarkedDisk
 import ExoticS4.Paper.Handles.MatchedArcs
 import ExoticS4.Paper.Handles.MatchedCableScalars
